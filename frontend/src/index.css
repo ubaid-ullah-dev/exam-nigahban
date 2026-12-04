@@ -1,0 +1,4031 @@
+/* ==========================================================================
+   Exam Nigahban design tokens -- Option A brand palette.
+   Single source of truth for every brand/semantic color in the app.
+   ========================================================================== */
+:root {
+  --app-primary: #4656A8;
+  --app-primary-hover: #39498F;
+  --app-primary-active: #303F7D;
+  --app-primary-soft: #EEF0FA;
+  --app-primary-border: #C9CEF0;
+
+  --app-secondary: #64748B;
+  --app-secondary-hover: #475569;
+  --app-secondary-soft: #F1F5F9;
+
+  --app-success: #198754;
+  --app-success-hover: #157347;
+  --app-success-soft: #EAF7EF;
+
+  --app-warning: #E09B3D;
+  --app-warning-hover: #BE8434;
+  --app-warning-soft: #FBF3E8;
+  /* Distinct from --app-warning-hover: used only as TEXT color on the pale
+     --app-warning-soft background (e.g. .alert-warning body text), which
+     needs much stronger darkening than a button hover-fill does to stay
+     readable -- verified 5.29:1 contrast against --app-warning-soft vs.
+     only 2.92:1 if --app-warning-hover were reused for this. */
+  --app-warning-text: #865D25;
+
+  --app-danger: #DC3545;
+  --app-danger-hover: #BB2D3B;
+  --app-danger-soft: #FDECEE;
+
+  --app-info: #0F7490;
+  --app-info-hover: #0C5F75;
+  --app-info-soft: #E8F7FA;
+
+  --app-page-bg: #F8FAFC;
+  --app-surface: #FFFFFF;
+  --app-surface-subtle: #F1F5F9;
+
+  --app-border: #E2E8F0;
+  --app-border-strong: #CBD5E1;
+
+  --app-text-primary: #0F172A;
+  --app-text-secondary: #475569;
+  --app-text-muted: #64748B;
+  --app-text-disabled: #94A3B8;
+
+  --app-focus-ring: rgba(70, 86, 168, 0.20);
+}
+
+/* Bridges the tokens above into Bootstrap's own CSS custom properties.
+   Bootstrap 5.3's utilities (text-bg-*, text-*, border-*, bg-*, alerts,
+   links, .text-muted) all read color from these root-level --bs-* vars,
+   so overriding them here re-themes every one of those utility classes
+   throughout the app without touching a single component file. --bs-success
+   and --bs-danger are intentionally NOT overridden -- Bootstrap's defaults
+   (#198754 / #dc3545) already equal Option A's Success/Danger exactly. Note
+   --bs-secondary-color is a genuinely different Bootstrap concept from
+   --bs-secondary (the former drives .text-muted; the latter drives
+   secondary buttons/badges) -- both are mapped intentionally below. */
+:root {
+  --bs-primary: var(--app-primary);
+  --bs-primary-rgb: 70, 86, 168;
+  --bs-primary-text-emphasis: var(--app-primary-active);
+  --bs-primary-bg-subtle: var(--app-primary-soft);
+  --bs-primary-border-subtle: var(--app-primary-border);
+
+  --bs-secondary: var(--app-secondary);
+  --bs-secondary-rgb: 100, 116, 139;
+  --bs-secondary-color: var(--app-text-muted);
+  --bs-secondary-color-rgb: 100, 116, 139;
+
+  --bs-warning: var(--app-warning);
+  --bs-warning-rgb: 224, 155, 61;
+  --bs-warning-text-emphasis: var(--app-warning-text);
+  --bs-warning-bg-subtle: var(--app-warning-soft);
+
+  --bs-info: var(--app-info);
+  --bs-info-rgb: 15, 116, 144;
+  --bs-info-text-emphasis: var(--app-info-hover);
+  --bs-info-bg-subtle: var(--app-info-soft);
+
+  --bs-link-color: var(--app-primary);
+  --bs-link-color-rgb: 70, 86, 168;
+  --bs-link-hover-color: var(--app-primary-hover);
+  --bs-link-hover-color-rgb: 57, 73, 143;
+
+  --bs-body-bg: var(--app-page-bg);
+  --bs-body-color: var(--app-text-primary);
+  --bs-border-color: var(--app-border);
+}
+
+body {
+  margin: 0;
+  background-color: var(--app-page-bg);
+  color: var(--app-text-primary);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  padding-block: 2rem;
+}
+
+.exam-card {
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+}
+
+.camera-preview {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 4 / 3;
+  background-color: #111318;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  margin-inline: auto;
+}
+
+.camera-preview__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-preview__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  background-color: rgba(17, 19, 24, 0.85);
+  color: #fff;
+}
+
+/* Exam timer: a pill with three stages -- neutral, a calm amber warning
+   at 5 minutes, and an urgent red state for the final minute. */
+.exam-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background-color: var(--app-surface);
+  color: var(--app-text-primary);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.exam-timer__icon {
+  color: var(--app-text-muted);
+}
+
+.exam-timer__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.exam-timer__value {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.exam-timer--warning {
+  background-color: var(--app-warning-soft);
+  border-color: var(--app-warning);
+  color: var(--app-warning-text);
+}
+
+.exam-timer--warning .exam-timer__icon,
+.exam-timer--warning .exam-timer__label {
+  color: var(--app-warning-text);
+}
+
+.exam-timer--critical {
+  background-color: var(--app-danger-soft);
+  border-color: var(--app-danger);
+  color: var(--app-danger-hover);
+}
+
+.exam-timer--critical .exam-timer__icon,
+.exam-timer--critical .exam-timer__label {
+  color: var(--app-danger-hover);
+}
+
+.exam-timer--critical .exam-timer__icon {
+  animation: exam-timer-pulse 1s ease-in-out infinite;
+}
+
+@keyframes exam-timer-pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-timer { transition: none; }
+  .exam-timer--critical .exam-timer__icon { animation: none; }
+}
+
+/* The exam title + timer row stays pinned while a long question scrolls. */
+.exam-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  padding-block: 0.6rem;
+  background-color: var(--app-page-bg);
+  border-bottom: 1px solid var(--app-border);
+}
+
+/* Header label shown instead of navigation while an exam is open. */
+.exam-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.exam-mode-badge__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--app-success);
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.3);
+}
+
+.question-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.question-palette__btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.375rem;
+  font-weight: 600;
+}
+
+/* Current question: a brand ring around the button, so its answered /
+   unanswered colour stays visible underneath. */
+.question-palette__btn--current {
+  box-shadow: 0 0 0 2px var(--app-surface), 0 0 0 4px var(--app-primary);
+}
+
+.question-palette__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
+}
+
+.question-palette__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.question-palette__swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--app-secondary);
+}
+
+.question-palette__swatch--answered {
+  border-color: var(--app-success);
+  background-color: var(--app-success);
+}
+
+.question-palette__swatch--current {
+  border: 2px solid var(--app-primary);
+}
+
+.modal-backdrop-manual {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* Bootstrap's .modal-content/.modal-header/.modal-body/.modal-footer read
+   their background/border/spacing from --bs-modal-* custom properties that
+   Bootstrap only ever defines on the (unused, JS-driven) .modal class.
+   None of this app's hand-rolled dialogs (ConfirmModal.jsx and, inside it,
+   every form/confirmation built on top -- plus EvidenceReviewPanel.jsx)
+   ever render .modal, so those variables are otherwise undefined and every
+   manual modal would render with a transparent background and no border.
+   Reproducing Bootstrap's own default values here, scoped to any
+   .modal-content inside .modal-backdrop-manual, fixes every manual modal
+   in the app at once. box-shadow is added explicitly since Bootstrap
+   defines a --bs-modal-box-shadow variable but never actually applies it
+   to .modal-content -- without this, JS Bootstrap modals get elevation
+   this hand-rolled structure otherwise wouldn't. */
+.modal-backdrop-manual .modal-content {
+  --bs-modal-color: var(--bs-body-color);
+  --bs-modal-bg: var(--app-surface);
+  --bs-modal-border-color: var(--bs-border-color-translucent);
+  --bs-modal-border-width: var(--bs-border-width);
+  --bs-modal-border-radius: var(--bs-border-radius-lg);
+  --bs-modal-padding: 1rem;
+  --bs-modal-header-padding: 1rem 1rem;
+  --bs-modal-header-padding-x: 1rem;
+  --bs-modal-header-padding-y: 1rem;
+  --bs-modal-header-border-color: var(--bs-border-color);
+  --bs-modal-header-border-width: var(--bs-border-width);
+  --bs-modal-title-line-height: 1.5;
+  --bs-modal-footer-gap: 0.5rem;
+  --bs-modal-footer-bg: var(--app-surface);
+  --bs-modal-footer-border-color: var(--bs-border-color);
+  --bs-modal-footer-border-width: var(--bs-border-width);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+}
+
+/* .modal-content has no max-height/overflow handling without Bootstrap's
+   JS-driven .modal-dialog-scrollable mechanism (which itself needs
+   --bs-modal-margin, left undefined here). Capping height directly and
+   letting only .modal-body scroll keeps the header/footer -- already
+   flex-shrink:0 in Bootstrap's own unconditional CSS -- visible on short
+   viewports (1280x720 / 1366x768 class screens). Scoped to the Evidence
+   Review modal only, since it's the one with tall image content; other
+   manual modals are short enough not to need it. */
+/* Every in-app modal fits the window: the title and the buttons stay in
+   place and only the body scrolls, however long the content. */
+.modal-backdrop-manual .modal-dialog {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  display: flex;
+  width: 100%;
+}
+
+.modal-backdrop-manual .modal-content {
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-backdrop-manual .modal-body {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.modal-backdrop-manual .modal-header,
+.modal-backdrop-manual .modal-footer {
+  flex: none;
+}
+
+.evidence-review-modal-content {
+  max-height: calc(100vh - 2rem);
+  overflow: hidden;
+}
+
+.evidence-review-modal-content .modal-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Exam form: two clear sections and compact setting cards. */
+.exam-form__section + .exam-form__section {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--app-border);
+}
+
+.exam-form__heading {
+  margin: 0 0 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.exam-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+  .exam-settings {
+    grid-template-columns: 1fr;
+  }
+}
+
+.exam-setting {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.75rem;
+  background-color: var(--app-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.exam-setting:hover {
+  border-color: var(--app-primary-border);
+}
+
+.exam-setting--on {
+  border-color: var(--app-primary-border);
+  background-color: var(--app-primary-soft);
+}
+
+.exam-setting .form-check-input {
+  flex: none;
+  margin: 0.15rem 0 0;
+  width: 2.2em;
+  height: 1.2em;
+  cursor: pointer;
+}
+
+.exam-setting__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--app-text-primary);
+}
+
+.exam-setting__help {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--app-text-muted);
+}
+
+.no-select {
+  user-select: none;
+}
+
+/* Caps a table cell's width so one very long value (e.g. question text)
+   can't blow out the whole table, while still wrapping onto multiple
+   lines rather than truncating -- no data is ever hidden from view. */
+.text-wrap-cell {
+  max-width: 320px;
+  white-space: normal;
+}
+
+/* ==========================================================================
+   Bootstrap component overrides -- brand color system, continued.
+   Unlike the utility classes bridged via --bs-* root variables above,
+   Bootstrap's button and table-header components bake literal hex values
+   directly into each class's own local custom properties rather than
+   referencing the root theme variables, so the root bridge above cannot
+   reach them. Only the button variants actually used in this app are
+   overridden here; .btn-success/.btn-outline-success/.btn-outline-danger
+   are intentionally left alone since Bootstrap's own defaults already
+   equal Option A's Success/Danger colors. Text colors (white on
+   primary/secondary, black on warning) are also left alone -- verified by
+   WCAG contrast calculation that Bootstrap's existing choice is already
+   the correct one for every new color. */
+.btn-primary {
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary-hover);
+  --bs-btn-hover-border-color: var(--app-primary-hover);
+  --bs-btn-focus-shadow-rgb: 70, 86, 168;
+  --bs-btn-active-bg: var(--app-primary-active);
+  --bs-btn-active-border-color: var(--app-primary-active);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary);
+  --bs-btn-hover-border-color: var(--app-primary);
+  --bs-btn-focus-shadow-rgb: 70, 86, 168;
+  --bs-btn-active-bg: var(--app-primary);
+  --bs-btn-active-border-color: var(--app-primary);
+  --bs-btn-disabled-color: var(--app-primary);
+}
+
+.btn-secondary {
+  --bs-btn-bg: var(--app-secondary);
+  --bs-btn-border-color: var(--app-secondary);
+  --bs-btn-hover-bg: var(--app-secondary-hover);
+  --bs-btn-hover-border-color: var(--app-secondary-hover);
+  --bs-btn-focus-shadow-rgb: 100, 116, 139;
+  --bs-btn-active-bg: var(--app-secondary-hover);
+  --bs-btn-active-border-color: var(--app-secondary-hover);
+  --bs-btn-disabled-bg: var(--app-secondary);
+  --bs-btn-disabled-border-color: var(--app-secondary);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--app-secondary);
+  --bs-btn-border-color: var(--app-secondary);
+  --bs-btn-hover-bg: var(--app-secondary);
+  --bs-btn-hover-border-color: var(--app-secondary);
+  --bs-btn-focus-shadow-rgb: 100, 116, 139;
+  --bs-btn-active-bg: var(--app-secondary);
+  --bs-btn-active-border-color: var(--app-secondary);
+  --bs-btn-disabled-color: var(--app-secondary);
+}
+
+.btn-warning {
+  --bs-btn-bg: var(--app-warning);
+  --bs-btn-border-color: var(--app-warning);
+  --bs-btn-hover-bg: var(--app-warning-hover);
+  --bs-btn-hover-border-color: var(--app-warning-hover);
+  --bs-btn-focus-shadow-rgb: 224, 155, 61;
+  --bs-btn-active-bg: var(--app-warning-hover);
+  --bs-btn-active-border-color: var(--app-warning-hover);
+  --bs-btn-disabled-bg: var(--app-warning);
+  --bs-btn-disabled-border-color: var(--app-warning);
+}
+
+/* .btn-outline-warning: the exam "Deactivate" action (its only consumer in
+   the app). Unlike an earlier iteration of this design system, Deactivate
+   is now intentionally unified with the rest of the Warning semantic
+   family via --app-warning, rather than kept on Bootstrap's stock orange
+   -- per the current, explicit design decision that Deactivate is a
+   genuine Warning action and should share the one centralized token. */
+.btn-outline-warning {
+  --bs-btn-color: var(--app-warning);
+  --bs-btn-border-color: var(--app-warning);
+  --bs-btn-hover-bg: var(--app-warning);
+  --bs-btn-hover-border-color: var(--app-warning);
+  --bs-btn-focus-shadow-rgb: 224, 155, 61;
+  --bs-btn-active-bg: var(--app-warning);
+  --bs-btn-active-border-color: var(--app-warning);
+  --bs-btn-disabled-color: var(--app-warning);
+}
+
+/* Table headers: same "baked literal hex" issue as buttons above. */
+.table-light {
+  --bs-table-bg: var(--app-surface-subtle);
+  --bs-table-border-color: var(--app-border);
+}
+
+/* Form focus states: Bootstrap hardcodes a literal light-blue border and
+   rgba(13,110,253,.25) box-shadow directly on these rules (not var-driven,
+   verified against the compiled CSS), so the root bridge above cannot
+   reach them either. Uses --app-focus-ring, the token defined for exactly
+   this purpose. Covers text inputs/textareas, selects, and the radio
+   buttons TakeExamPage uses for answer selection. */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 0.25rem var(--app-focus-ring);
+}
+
+.form-check-input:focus {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 0.25rem var(--app-focus-ring);
+}
+
+.form-check-input:checked {
+  background-color: var(--app-primary);
+  border-color: var(--app-primary);
+}
+
+/* Decorative left-aligned icon overlaid inside a text input (currently:
+   LoginPage.jsx's username/password fields). The icon is absolutely
+   positioned over the input's own left padding (apply Bootstrap's ps-5
+   utility to the input itself so typed text never reaches under it) and
+   pointer-events:none so a click on the icon still focuses the input
+   underneath rather than being captured by the SVG. */
+.form-icon-group {
+  position: relative;
+}
+
+.form-icon-group__icon {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  transform: translateY(-50%);
+  color: var(--app-text-muted);
+  pointer-events: none;
+}
+
+/* Active admin/student navigation item: a solid brand-primary pill on the
+   dark navbar (a soft/light tint would be invisible against navbar-dark's
+   background). Scoped generically so both AdminLayout.jsx and
+   StudentLayout.jsx pick it up without either file needing to change --
+   both already emit a plain "active" class Bootstrap doesn't otherwise
+   style. Only the active item gets colored; hover/inactive links keep
+   Bootstrap's existing navbar-dark treatment, so the rest of the nav bar
+   does not turn blue. */
+.navbar-dark .nav-link.active {
+  color: #fff;
+  background-color: var(--app-primary);
+  border-radius: 0.375rem;
+}
+
+/* ==========================================================================
+   Admin sidebar shell (AdminLayout.jsx / AdminSidebar.jsx only).
+   Deliberately separate, distinctly-named classes rather than reusing
+   .app-shell/.app-main/.navbar-dark above -- StudentLayout still uses the
+   classic top-nav shell built on those, and must keep working unchanged.
+   Breakpoint: 768px. Below it the sidebar is an off-canvas drawer (hidden
+   via transform, slid in with .admin-sidebar--open); at/above it the
+   sidebar is a persistent, always-visible column, matching the "clean
+   responsive layout" option for the 768-1023px tablet range explicitly
+   permitted alongside a collapsed sidebar.
+   ========================================================================== */
+.admin-shell {
+  min-height: 100vh;
+  background-color: var(--app-page-bg);
+}
+
+.admin-sidebar {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  width: 258px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bs-dark, #212529);
+  color: #e2e8f0;
+  z-index: 1040;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+}
+
+.admin-sidebar--open {
+  transform: translateX(0);
+}
+
+@media (min-width: 768px) {
+  .admin-sidebar {
+    transform: translateX(0);
+    transition: none;
+  }
+}
+
+.admin-sidebar__overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  z-index: 1035;
+}
+
+@media (min-width: 768px) {
+  .admin-sidebar__overlay {
+    display: none;
+  }
+}
+
+.admin-sidebar__brand {
+  padding: 1.1rem 1.1rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Official logo + "Admin Panel" label. The label is indented to sit under
+   the wordmark (the mark is ~28.5% of the logo's width), so it reads as a
+   sub-brand rather than a second title. */
+.admin-sidebar__brand-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-decoration: none;
+  border-radius: 0.375rem;
+}
+
+.admin-sidebar__brand-link:focus-visible {
+  outline: 2px solid var(--app-primary-border);
+  outline-offset: 4px;
+}
+
+.admin-sidebar__brand-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-top: 0.4rem;
+  padding-left: 0.15rem;
+}
+
+.admin-sidebar__close-btn {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  padding: 0.25rem;
+  line-height: 0;
+}
+
+.admin-sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.admin-nav-link svg {
+  flex-shrink: 0;
+}
+
+.admin-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.admin-nav-link:focus-visible {
+  outline: 2px solid var(--app-primary-border);
+  outline-offset: 2px;
+}
+
+.admin-nav-link.active {
+  background-color: var(--app-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.admin-main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .admin-main {
+    margin-left: 258px;
+  }
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background-color: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Both direct children (the title group and the account group) can shrink
+   below their natural content width instead of forcing the header -- and
+   the page -- wider than the viewport. Flex items default to
+   min-width: auto, which blocks shrinking entirely; this is what actually
+   lets a long username truncate instead of overflowing. */
+.admin-header > div {
+  min-width: 0;
+}
+
+.admin-header__menu-btn {
+  border: 1px solid var(--app-border);
+  background-color: var(--app-surface);
+  border-radius: 0.375rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-text-secondary);
+}
+
+/* Header breadcrumb ("Admin / Exams"). Quieter than the page's own <h1>
+   so the two never read as duplicate titles. */
+.admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--app-text-muted);
+}
+
+.admin-breadcrumb__item + .admin-breadcrumb__item::before {
+  content: "/";
+  padding-inline: 0.5rem;
+  color: var(--app-border-strong);
+}
+
+.admin-breadcrumb__item--current {
+  font-weight: 600;
+  color: var(--app-text-secondary);
+}
+
+.admin-header__account {
+  min-width: 0;
+}
+
+.admin-header__username {
+  min-width: 0;
+  color: var(--app-text-secondary);
+}
+
+.admin-content {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+  .admin-content {
+    padding: 1rem;
+  }
+}
+
+/* Student header account area (StudentLayout.jsx) -- the same min-width:0
+   overflow-safety as .admin-header__account/.admin-header__username above,
+   so a long username can truncate instead of forcing the navbar wider than
+   the viewport. Not literally reusing those admin classes: they also set
+   color: var(--app-text-secondary) for AdminLayout's light-background
+   header, which would be illegible on this navbar's dark background
+   (text-light supplies the correct color here instead). */
+.student-header__account {
+  min-width: 0;
+}
+
+.student-header__username {
+  min-width: 0;
+}
+
+/* Admin dashboard stat cards (DashboardPage.jsx). Section labels and the
+   tinted icon badges reuse the app's existing soft/solid brand tokens
+   (index.css :root) -- no new colors introduced, just a small-caps section
+   heading (the same convention as .admin-sidebar__brand-label) and a
+   circular tinted icon container per semantic tone. */
+.dashboard-section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--app-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-stat-card__icon {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dashboard-stat-card__icon--primary {
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.dashboard-stat-card__icon--secondary {
+  background-color: var(--app-secondary-soft);
+  color: var(--app-secondary);
+}
+
+.dashboard-stat-card__icon--success {
+  background-color: var(--app-success-soft);
+  color: var(--app-success);
+}
+
+.dashboard-stat-card__icon--warning {
+  background-color: var(--app-warning-soft);
+  color: var(--app-warning-text);
+}
+
+.dashboard-stat-card__icon--danger {
+  background-color: var(--app-danger-soft);
+  color: var(--app-danger);
+}
+
+.dashboard-stat-card__icon--info {
+  background-color: var(--app-info-soft);
+  color: var(--app-info);
+}
+
+/* Live WebSocket connection indicator on the admin dashboard.
+   The pulsing dot uses the success palette to signal an active real-time
+   channel; when the socket disconnects the entire badge is hidden by the
+   React component rather than switching to a red/error style, so the
+   absence of the indicator itself communicates "not connected". */
+.dashboard-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-success);
+  padding: 0.15rem 0.55rem;
+  background: var(--app-success-soft);
+  border-radius: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.dashboard-live-indicator__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--app-success);
+  animation: dashboard-live-pulse 2s ease-in-out infinite;
+}
+
+@keyframes dashboard-live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ==========================================================================
+   Admin header notification bell
+   ========================================================================== */
+
+.notif {
+  position: relative;
+  display: inline-flex;
+}
+
+.notif__bell {
+  position: relative;
+  border: 1px solid var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text-secondary);
+  border-radius: 0.375rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.notif__bell:hover {
+  background-color: var(--app-secondary-soft);
+  color: var(--app-text-primary);
+}
+
+.notif__bell:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The authoritative PENDING_REVIEW backlog. Sits top-right of the bell and
+   is never cleared by opening the panel -- only by an actual review. */
+.notif__badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background-color: var(--app-danger);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.15rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--app-surface);
+}
+
+/* Live-channel state. Deliberately separate from the badge: an empty badge
+   with a dead socket must not look like an empty badge with a live one. */
+.notif__wire {
+  position: absolute;
+  bottom: -0.2rem;
+  right: -0.2rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--app-surface);
+}
+
+.notif__wire--live {
+  background-color: var(--app-success);
+}
+
+.notif__wire--down {
+  background-color: var(--app-text-disabled);
+}
+
+.notif__panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: min(23rem, calc(100vw - 2rem));
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  z-index: 1040;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif__panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--app-border);
+  background-color: var(--app-surface-subtle);
+}
+
+.notif__panel-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+
+.notif__panel-sub {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.notif__clear {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--app-primary);
+  white-space: nowrap;
+}
+
+.notif__clear:hover {
+  text-decoration: underline;
+}
+
+.notif__list {
+  max-height: 21rem;
+  overflow-y: auto;
+}
+
+.notif__empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--app-text-muted);
+}
+
+.notif__item {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.notif__item:last-child {
+  border-bottom: none;
+}
+
+/* Arrived since the panel was last opened. */
+.notif__item--new {
+  background-color: var(--app-primary-soft);
+}
+
+.notif__item-main {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  min-width: 0;
+}
+
+.notif__item-main:hover {
+  background-color: var(--app-secondary-soft);
+}
+
+.notif__item-main:focus-visible,
+.notif__dismiss:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: -2px;
+}
+
+/* Severity is encoded as a stripe as well as a badge, so urgency survives
+   for anyone who cannot rely on color alone -- status is never
+   communicated by color by itself. */
+.notif__stripe {
+  flex: 0 0 3px;
+  background-color: var(--app-border-strong);
+}
+
+.notif__stripe--high {
+  background-color: var(--app-danger);
+}
+
+.notif__stripe--medium {
+  background-color: var(--app-warning);
+}
+
+.notif__stripe--low {
+  background-color: var(--app-secondary);
+}
+
+.notif__stripe--enforcement_action {
+  background-color: var(--app-primary);
+}
+
+.notif__item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.6rem 0.35rem 0.6rem 0;
+  min-width: 0;
+}
+
+.notif__item-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.notif__item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+
+.notif__item-detail {
+  font-size: 0.76rem;
+  color: var(--app-text-secondary);
+}
+
+.notif__item-meta {
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
+}
+
+.notif__dismiss {
+  flex: 0 0 auto;
+  border: none;
+  background: none;
+  color: var(--app-text-muted);
+  padding: 0 0.6rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.notif__dismiss:hover {
+  color: var(--app-text-primary);
+}
+
+.notif__footer {
+  border: none;
+  border-top: 1px solid var(--app-border);
+  background-color: var(--app-surface-subtle);
+  color: var(--app-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.6rem;
+  width: 100%;
+}
+
+.notif__footer:hover {
+  background-color: var(--app-primary-soft);
+}
+
+/* The live region announcing new alerts uses Bootstrap's own
+   .visually-hidden utility -- deliberately not redefined here. */
+
+/* ==========================================================================
+   Monitoring session rollup card
+   ========================================================================== */
+
+/* Triage weight is carried by a left accent as well as the badge, so
+   urgency survives without relying on color alone:
+   the badge text still reads "N pending review" / "All reviewed". */
+.session-card {
+  border-left: 4px solid var(--app-border-strong);
+}
+
+.session-card--critical {
+  border-left-color: var(--app-danger);
+}
+
+.session-card--pending {
+  border-left-color: var(--app-warning);
+}
+
+.session-card--clear {
+  border-left-color: var(--app-success);
+}
+
+.session-card__avatar {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+  border: 1px solid var(--app-primary-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Flex items default to min-width:auto, which blocks shrinking and stops
+   .text-truncate on the student name from ever taking effect. Named and
+   scoped rather than adding a generic min-w-0 utility, which would be a
+   Tailwind idiom this project deliberately does not use. */
+.session-card__identity {
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Examination case report
+   --------------------------------------------------------------------------
+   Styled as a document rather than a dashboard, and paginated by the print
+   rules at the end so that Print -> Save as PDF produces the artifact an
+   administrator attaches to a disciplinary file. This is why the project
+   needs no server-side PDF dependency.
+   ========================================================================== */
+
+.report {
+  max-width: 52rem;
+  margin-inline: auto;
+  color: var(--app-text-primary);
+}
+
+.report__header {
+  border-bottom: 2px solid var(--app-text-primary);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.report__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+
+.report__provenance {
+  font-size: 0.85rem;
+  color: var(--app-text-muted);
+  margin: 0 0 0.75rem;
+}
+
+/* The AI/human boundary, stated on the document itself so it cannot be
+   read apart from the findings it qualifies. */
+.report__notice {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--app-text-secondary);
+  background-color: var(--app-surface-subtle);
+  border-left: 3px solid var(--app-primary);
+  padding: 0.6rem 0.8rem;
+  margin: 0;
+}
+
+.report__section {
+  margin-bottom: 1.75rem;
+}
+
+.report__heading {
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--app-border-strong);
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.report__grid {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.report__grid dt {
+  font-weight: 600;
+  color: var(--app-text-secondary);
+}
+
+.report__grid dd {
+  margin: 0;
+}
+
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.report__table th {
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 1px solid var(--app-border-strong);
+  padding: 0.4rem 0.5rem;
+  white-space: nowrap;
+}
+
+.report__table td {
+  border-bottom: 1px solid var(--app-border);
+  padding: 0.4rem 0.5rem;
+  vertical-align: top;
+}
+
+.report__empty,
+.report__note {
+  font-size: 0.85rem;
+  color: var(--app-text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.report__evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+.report__figure {
+  margin: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 0.25rem;
+  padding: 0.5rem;
+}
+
+.report__figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 0.15rem;
+}
+
+.report__figure-missing {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  border-radius: 0.15rem;
+}
+
+.report__figure figcaption {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--app-text-secondary);
+  margin-top: 0.4rem;
+}
+
+.report__signature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  margin-top: 3rem;
+}
+
+.report__signature-line {
+  border-bottom: 1px solid var(--app-text-primary);
+  height: 2.5rem;
+}
+
+.report__signature p {
+  font-size: 0.8rem;
+  color: var(--app-text-secondary);
+  margin: 0.3rem 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   Print rules. Everything that is chrome on screen disappears, and the
+   report becomes the page.
+   -------------------------------------------------------------------------- */
+@media print {
+  /* The admin shell -- sidebar, header, notification bell -- is navigation,
+     not part of the document. */
+  .admin-sidebar,
+  .admin-header,
+  .admin-sidebar__overlay,
+  .d-print-none {
+    display: none !important;
+  }
+
+  .admin-shell,
+  .admin-main,
+  .admin-content {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .report {
+    max-width: none;
+    font-size: 11pt;
+  }
+
+  /* Keep a section's heading with its content, and never split a piece of
+     evidence away from the caption that identifies it. */
+  .report__section,
+  .report__figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report__heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .report__evidence {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Bootstrap's coloured badges print as unreadable grey boxes by default;
+     as outlined text they stay legible in black and white. */
+  .badge {
+    border: 1px solid #000 !important;
+    background: transparent !important;
+    color: #000 !important;
+  }
+
+  .report__notice {
+    border-left: 3px solid #000 !important;
+    background: transparent !important;
+    color: #000 !important;
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}
+
+/* The scope of a filtered report, stated on the document. Once the filter
+   controls are hidden for print, this line is the only record of which
+   cohort the page actually covers. */
+.report__scope {
+  font-size: 0.85rem;
+  color: var(--app-text-secondary);
+  margin: 0.5rem 0 0.75rem;
+}
+
+/* The label column has to hold phrases like "Attempts with flagged
+   activity" without wrapping to two lines against a one-digit value. */
+.report__grid {
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+}
+
+@media print {
+  /* .table-responsive scrolls horizontally on screen, which on paper just
+     clips whatever does not fit. A printed table must show every column. */
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  .report__table {
+    width: 100% !important;
+    table-layout: fixed;
+    word-break: break-word;
+  }
+
+  /* Repeat the header row when a long roster spans several sheets --
+     otherwise every page after the first is unlabelled columns. */
+  .report__table thead {
+    display: table-header-group;
+  }
+
+  .report__table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report__scope {
+    color: #000 !important;
+  }
+}
+
+/* ==========================================================================
+   Brand: official logo, sign-in surface and app splash.
+   ========================================================================== */
+.brand-logo {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.brand-navbar-link {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+/* Sign-in page: a soft page tint built from the brand blue. */
+.auth-page {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(70, 86, 168, 0.10), transparent 45%),
+    radial-gradient(circle at 90% 95%, rgba(70, 86, 168, 0.08), transparent 40%),
+    var(--app-page-bg);
+}
+
+/* Sign-in card: a white surface lifted off the tinted page by a soft,
+   two-layer shadow. Scoped to this card only -- other .card elements keep
+   Bootstrap's defaults. */
+.auth-card {
+  --bs-card-bg: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px -8px rgba(15, 23, 42, 0.12);
+}
+
+.auth-card__logo {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  line-height: 0;
+}
+
+/* Full-screen loader used while the session is restored. */
+.brand-splash {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background-color: var(--app-page-bg);
+}
+
+.brand-splash__mark {
+  animation: brand-pulse 1.4s ease-in-out infinite;
+}
+
+.brand-splash__message {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+@keyframes brand-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-splash__mark { animation: none; }
+}
+
+/* ==========================================================================
+   Shared page widths, empty state and the student exam stepper.
+   ========================================================================== */
+.page-narrow {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.page-compact {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.empty-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+/* ==========================================================================
+   Admin list pages (Exams, Users, Enforcement): one shared pattern.
+   Page header -> filter bar -> data card (table + pagination footer).
+   On phones the table turns into labelled cards (.data-table--stack).
+   ========================================================================== */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--app-text-primary);
+}
+
+.page-header__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Filter bar: tabs on the left, search / selects on the right. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.75rem;
+  background-color: var(--app-surface);
+}
+
+.filter-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-bar__search {
+  position: relative;
+  min-width: 15rem;
+}
+
+.filter-bar__search .form-control {
+  padding-left: 2.1rem;
+}
+
+.filter-bar__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.7rem;
+  transform: translateY(-50%);
+  color: var(--app-text-muted);
+  pointer-events: none;
+}
+
+.filter-bar .form-select {
+  width: auto;
+  min-width: 9.5rem;
+}
+
+.filter-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+  background-color: var(--app-surface-subtle);
+}
+
+.filter-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--app-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.filter-tabs__tab:hover {
+  color: var(--app-text-primary);
+}
+
+.filter-tabs__tab:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 1px;
+}
+
+.filter-tabs__tab--selected {
+  background-color: var(--app-surface);
+  color: var(--app-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.filter-tabs__count {
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background-color: var(--app-border);
+  color: var(--app-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.filter-tabs__tab--selected .filter-tabs__count {
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+/* Data card: the table and its pagination footer in one surface. */
+.data-card {
+  border: 1px solid var(--app-border);
+  border-radius: 0.75rem;
+  background-color: var(--app-surface);
+  overflow: hidden;
+}
+
+.data-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.data-table thead th {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--app-border);
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 0.75rem 0.8rem;
+  border-bottom: 1px solid var(--app-border);
+  vertical-align: middle;
+  color: var(--app-text-primary);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover td {
+  background-color: #fafbfe;
+}
+
+.data-table__actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.data-table__actions-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.data-table__muted {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+}
+
+.data-table__clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 18rem;
+}
+
+.data-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--app-border);
+  background-color: var(--app-surface);
+}
+
+.data-card__summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--app-text-muted);
+}
+
+.data-card__summary strong {
+  color: var(--app-text-primary);
+  font-weight: 600;
+}
+
+/* Person cell: avatar + name + secondary line (matches Monitoring cards). */
+.person-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.person-cell__avatar {
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--app-primary-border);
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.person-cell__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.person-cell__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.person-cell__secondary {
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+}
+
+/* Exam identity: a tinted icon tile + title + one-line description. */
+.exam-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.exam-cell__icon {
+  flex: 0 0 auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exam-cell__title {
+  display: block;
+  font-weight: 600;
+}
+
+.exam-cell__description {
+  display: block;
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+}
+
+/* Small status note under a badge, e.g. "No questions" or "Until ...". */
+.status-note {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+/* Inside tables a long note ("Was scheduled until ...") wraps instead of
+   widening its column. */
+.data-table .status-note {
+  max-width: 10.5rem;
+  white-space: normal;
+}
+
+.status-note--danger {
+  color: var(--app-danger);
+  font-weight: 600;
+}
+
+/* Row "more actions" menu. */
+.row-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid transparent;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--app-text-secondary);
+}
+
+.row-menu__trigger:hover,
+.row-menu__trigger--open {
+  border-color: var(--app-border);
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-primary);
+}
+
+.row-menu__trigger:focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 1px;
+}
+
+.row-menu {
+  position: fixed;
+  z-index: 1060;
+  padding: 0.3rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.6rem;
+  background-color: var(--app-surface);
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.row-menu__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--app-text-primary);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.row-menu__item:hover:not(:disabled),
+.row-menu__item:focus-visible {
+  background-color: var(--app-surface-subtle);
+  outline: none;
+}
+
+.row-menu__item:disabled {
+  color: var(--app-text-disabled);
+  cursor: not-allowed;
+}
+
+.row-menu__item--danger:not(:disabled) {
+  color: var(--app-danger);
+}
+
+.row-menu__item--danger:hover:not(:disabled),
+.row-menu__item--danger:focus-visible {
+  background-color: var(--app-danger-soft);
+}
+
+.row-menu__icon {
+  display: inline-flex;
+  padding-top: 0.1rem;
+}
+
+.row-menu__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.row-menu__hint {
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
+}
+
+/* Lower-priority columns step aside on mid-size screens so the row
+   actions stay visible without sideways scrolling. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .data-table__optional {
+    display: none;
+  }
+
+  /* Row buttons keep their icon, accessible name and tooltip. */
+  .data-table__actions .btn-label {
+    display: none;
+  }
+
+  .data-table__clamp {
+    max-width: 11rem;
+  }
+
+  .exam-cell__description {
+    max-width: 10rem;
+  }
+}
+
+/* Phones: each row becomes a card with labelled fields. */
+@media (max-width: 767.98px) {
+  .filter-bar__controls {
+    flex: 1 1 100%;
+  }
+
+  .filter-bar__search {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .filter-bar__controls .form-select {
+    flex: 1 1 auto;
+  }
+
+  .data-table--stack thead {
+    display: none;
+  }
+
+  .data-table--stack,
+  .data-table--stack tbody,
+  .data-table--stack tr,
+  .data-table--stack td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table--stack tbody tr {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .data-table--stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-table--stack tbody td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .data-table--stack tbody tr:hover td {
+    background: transparent;
+  }
+
+  .data-table--stack tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--app-text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: left;
+    padding-top: 0.15rem;
+  }
+
+  /* The identity cell leads the card, full width, without a label. */
+  .data-table--stack tbody td.data-table__lead {
+    justify-content: flex-start;
+    padding-bottom: 0.5rem;
+    text-align: left;
+  }
+
+  .data-table--stack .data-table__actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 0.6rem;
+  }
+
+  .data-table--stack .data-table__clamp,
+  .data-table--stack .exam-cell__description {
+    max-width: 60vw;
+  }
+}
+
+/* ==========================================================================
+   Evidence panel: no-photo placeholder and the screen-capture timeline.
+   ========================================================================== */
+.evidence-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 7rem;
+  padding: 1rem;
+  border: 1px dashed var(--app-border-strong);
+  border-radius: 0.5rem;
+  background-color: var(--app-surface-subtle);
+  text-align: center;
+}
+
+.screen-captures__strip {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.screen-captures__strip li {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.screen-captures__thumb {
+  width: 8.5rem;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 0.4rem;
+  background-color: var(--app-surface-subtle);
+}
+
+.screen-captures__thumb:not(:disabled):hover,
+.screen-captures__thumb--selected {
+  border-color: var(--app-primary);
+  box-shadow: 0 0 0 2px var(--app-focus-ring);
+}
+
+.screen-captures__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.screen-captures__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--app-surface-subtle),
+    var(--app-surface-subtle) 6px,
+    var(--app-border) 6px,
+    var(--app-border) 7px
+  );
+}
+
+.screen-captures__offset {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.screen-captures__viewer img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+}
+
+/* --- Bulk review (Monitoring Events) ------------------------------------ */
+
+/* Pinned to the bottom of the content column while anything is selected. */
+.bulk-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 1010;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-primary-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+}
+
+.bulk-bar__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bulk-bar__limit {
+  font-size: 0.75rem;
+  color: var(--app-warning-text);
+  background-color: var(--app-warning-soft);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+
+.bulk-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bulk-select {
+  width: 1.05rem;
+  height: 1.05rem;
+  cursor: pointer;
+}
+
+.monitoring-row--selected > td {
+  background-color: var(--app-primary-soft);
+}
+
+.session-card--selected {
+  box-shadow: 0 0 0 2px var(--app-primary-border);
+}
+
+.bulk-review__groups {
+  max-height: 14rem;
+  overflow-y: auto;
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+}
+
+.bulk-review__groups li {
+  padding: 0.5rem 0.75rem;
+}
+
+.bulk-review__groups li + li {
+  border-top: 1px solid var(--app-border);
+}
+
+.bulk-review__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.bulk-review__photo {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--app-secondary);
+}
+
+.bulk-review__photo img,
+.bulk-review__photo-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.375rem;
+  background-color: var(--app-surface-subtle);
+  margin-bottom: 0.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .bulk-bar__actions {
+    width: 100%;
+  }
+
+  .bulk-bar__actions .btn:not(.btn-link) {
+    flex: 1;
+  }
+}
+
+/* One-click review buttons beside Review in the monitoring tables. */
+.quick-review .btn {
+  white-space: nowrap;
+}
+
+/* The tab-switch screenshot shown large in the review window. */
+.screen-captures__viewer img {
+  max-height: 55vh;
+  width: 100%;
+  object-fit: contain;
+  background-color: var(--app-surface-subtle);
+}
+
+/* Face photo in the student edit dialog (identity check enrolment). */
+.face-photo-field__preview {
+  width: 132px;
+  height: 132px;
+  border-radius: 0.75rem;
+  border: 1px solid var(--app-border);
+  background-color: var(--app-surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.face-photo-field__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Guided identity check: the current instruction, large and clear. */
+.identity-prompt {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--app-primary-soft);
+  border: 2px solid var(--app-primary-border);
+  color: var(--app-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.identity-prompt--done {
+  background-color: var(--app-surface-subtle);
+  border-color: var(--app-border);
+  color: var(--app-secondary);
+}
+
+.notif__stripe--identity_check {
+  background-color: var(--app-warning);
+}
+
+/* Identity Mismatch review: the enrolled photo under the evidence frame. */
+.identity-compare__enrolled {
+  max-height: 220px;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   Student path into an exam: Instructions, System check.
+   Calm, roomy layout: one strong heading, hairline-separated facts, quiet
+   cards, and one clear call to action per page. Distinctive touches: the
+   segmented step bar, the "exam pass" ticket, and the camera scan frame.
+   ========================================================================== */
+.prep-page {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+
+.prep-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
+  text-decoration: none;
+}
+
+.prep-back:hover {
+  color: var(--app-primary);
+}
+
+/* Segmented step bar. */
+.flow-steps {
+  margin-bottom: 2rem;
+}
+
+.flow-steps__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.flow-steps__count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-primary);
+}
+
+.flow-steps__name {
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+}
+
+.flow-steps__track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-steps__bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--app-border);
+  transition: background-color 0.3s ease;
+}
+
+.flow-steps__seg--done .flow-steps__bar {
+  background-color: var(--app-primary);
+}
+
+.flow-steps__seg--current .flow-steps__bar {
+  background: linear-gradient(90deg, var(--app-primary) 0 55%, var(--app-primary-border) 55% 100%);
+}
+
+.flow-steps__label {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.flow-steps__seg--current .flow-steps__label {
+  color: var(--app-text-primary);
+  font-weight: 600;
+}
+
+/* Page heading. */
+.prep-cta {
+  font-weight: 600;
+  border-radius: 0.75rem;
+  padding-inline: 1.5rem;
+  box-shadow: 0 8px 20px rgba(70, 86, 168, 0.25);
+}
+
+.prep-cta:disabled {
+  box-shadow: none;
+}
+
+/* Key numbers in one row with hairline dividers. */
+.prep-stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 1.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.prep-stat {
+  flex: 1;
+  min-width: 7rem;
+  padding: 0 1.25rem;
+}
+
+.prep-stat:first-child {
+  padding-left: 0;
+}
+
+.prep-stat + .prep-stat {
+  border-left: 1px solid var(--app-border);
+}
+
+.prep-stat dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.prep-stat dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--app-text-primary);
+}
+
+.prep-reqs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prep-req {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Two columns: content and a sticky side card. */
+
+
+
+
+/* Instructions: one card, read top to bottom. */
+.prep-panel {
+  padding: 0.5rem 2rem;
+  border-radius: 1.25rem;
+  background-color: var(--app-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 16px 40px rgba(15, 23, 42, 0.06);
+}
+
+.prep-panel__intro {
+  padding: 1.75rem 0 1.25rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.prep-panel__kicker {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--app-primary);
+}
+
+.prep-panel__intro .prep-stats {
+  margin: 1.1rem 0 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.prep-panel__foot {
+  padding: 1.25rem 0 1.75rem;
+  border-top: 1px solid var(--app-border);
+}
+
+.prep-panel__foot .prep-agree__check {
+  margin-top: 0;
+}
+
+.prep-panel__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--app-text-primary);
+}
+
+
+
+
+.prep-rules {
+  padding: 1.5rem 0;
+}
+
+.prep-rules + .prep-rules {
+  border-top: 1px solid var(--app-border);
+}
+
+.prep-rules__title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+}
+
+.prep-rules__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.65rem;
+  background-color: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.prep-rules__list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  color: var(--app-text-secondary, #334155);
+}
+
+.prep-rules__list li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+.prep-rules__list li::before {
+  content: "";
+  position: absolute;
+  left: 0.25rem;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--app-primary);
+  opacity: 0.55;
+}
+
+
+
+
+
+
+
+
+
+
+
+.prep-agree__check,
+.check-card__consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0.25rem 0 1.1rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.75rem;
+  background-color: var(--app-surface-subtle);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.prep-agree__check .form-check-input,
+.check-card__consent .form-check-input {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+/* System check: camera with scan-frame corners and a face guide. */
+.prep-camera {
+  position: relative;
+}
+
+.prep-camera .camera-preview {
+  max-width: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+.scan-frame {
+  position: absolute;
+  inset: 0.9rem;
+  pointer-events: none;
+}
+
+.scan-frame i {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+}
+
+.scan-frame i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 10px;
+}
+
+.scan-frame i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+  border-top-right-radius: 10px;
+}
+
+.scan-frame i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-bottom-left-radius: 10px;
+}
+
+.scan-frame i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 10px;
+}
+
+.face-guide {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 34%;
+  aspect-ratio: 3 / 4;
+  transform: translate(-50%, -50%);
+  border: 2px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+@keyframes prep-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.12);
+  }
+}
+
+
+.prep-camera__prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  max-width: calc(100% - 3rem);
+  padding: 0.75rem 1.3rem;
+  border-radius: 0.9rem;
+  background-color: rgba(70, 86, 168, 0.94);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+}
+
+.prep-camera__prompt.identity-prompt--done {
+  background-color: rgba(17, 19, 24, 0.8);
+}
+
+/* System check: progress ring and the connected timeline of checks. */
+
+.check-ring {
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+}
+
+.check-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.check-ring__track {
+  stroke: var(--app-border);
+}
+
+.check-ring__value {
+  stroke: var(--app-success);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s ease;
+}
+
+
+.check-list {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.check-card {
+  position: relative;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 0.9rem;
+  transition: background-color 0.2s ease;
+}
+
+/* The line joining each step to the next. */
+.check-card:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.9rem + 1.2rem - 1px);
+  top: 3.3rem;
+  bottom: -0.6rem;
+  width: 2px;
+  background-color: var(--app-border);
+}
+
+.check-card--pass:not(:last-child)::after {
+  background-color: var(--app-success);
+}
+
+.check-card__icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 2px solid var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text-muted);
+  font-weight: 700;
+}
+
+.check-card--pass .check-card__icon {
+  border-color: var(--app-success);
+  background-color: var(--app-success);
+  color: #fff;
+}
+
+.check-card--fail {
+  background-color: var(--app-danger-soft);
+}
+
+.check-card--fail .check-card__icon {
+  border-color: var(--app-danger);
+  background-color: var(--app-danger);
+  color: #fff;
+}
+
+.check-card--active,
+.check-card--pending:has(button) {
+  background-color: var(--app-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.check-card--active .check-card__icon,
+.check-card--pending .check-card__icon {
+  border-color: var(--app-primary-border);
+  color: var(--app-primary);
+}
+
+.check-card__body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.35rem;
+}
+
+.check-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.check-card__title {
+  font-weight: 700;
+}
+
+.check-card__index {
+  display: none;
+}
+
+.check-card__state {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--app-text-muted);
+}
+
+.check-card__state--pass {
+  color: var(--app-success);
+}
+
+.check-card__state--fail {
+  color: var(--app-danger);
+}
+
+.check-card__state--active {
+  color: var(--app-primary);
+}
+
+.check-card__text {
+  margin: 0 0 0.6rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--app-text-muted);
+}
+
+.check-card__text:last-child {
+  margin-bottom: 0;
+}
+
+.check-list__hint {
+  margin: 0.6rem 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--app-text-muted);
+}
+
+
+@media (max-width: 575.98px) {
+  .prep-panel {
+    padding: 0.25rem 1.25rem;
+  }
+
+  .prep-stat {
+    padding: 0 0.75rem;
+    min-width: 0;
+  }
+
+  .prep-stat dd {
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .flow-steps__label {
+    font-size: 0.68rem;
+  }
+
+  .prep-camera__prompt {
+    font-size: 1rem;
+    white-space: normal;
+  }
+}
+
+
+
+
+
+.sc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.sc-status__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--app-border-strong);
+}
+
+.sc-status--on {
+  background-color: var(--app-success-soft);
+  color: var(--app-success);
+}
+
+.sc-status--on .sc-status__dot {
+  background-color: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+  animation: prep-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-status--on .sc-status__dot {
+    animation: none;
+  }
+}
+
+.sc-tips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-tips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.sc-tips svg {
+  color: var(--app-primary);
+}
+
+/* The camera's "off" state on the system check (CameraPreview variant="hero"). */
+.camera-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 300px;
+}
+
+.camera-cta__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.camera-cta__title {
+  font-size: 1.1rem;
+}
+
+.camera-cta__text {
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin-bottom: 0.5rem;
+}
+
+
+
+
+
+
+
+/* System check: same single card as Instructions, with the progress ring
+   beside the title. */
+.sc-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sc-intro__status {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: var(--app-text-muted);
+}
+
+.sc-intro__status--done {
+  color: var(--app-success);
+  font-weight: 600;
+}
+
+.sc-progress {
+  position: relative;
+  flex: none;
+}
+
+.sc-progress__count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--app-text-primary);
+}
+
+.sc-progress--done .sc-progress__count {
+  color: var(--app-success);
+  font-size: 1.1rem;
+}
+
+.prep-rules__title .sc-status {
+  margin-left: auto;
+}
+
+.prep-camera + .pose-debug,
+.prep-camera + .sc-tips {
+  margin-top: 1rem;
+}
+
+.prep-rules .check-list {
+  margin-bottom: 0;
+}
+
+/* "Live view on" badge on the exam page (live camera wall). */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.live-badge__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: #dc2626;
+  animation: prep-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-badge__dot {
+    animation: none;
+  }
+}
+
+/* Live camera wall (admin): video, tiles, grid, sidebar panel, peek. */
+.live-video {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background-color: #0f172a;
+}
+
+.live-video__el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.live-video__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+}
+
+.live-tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 0.8rem;
+  background-color: var(--app-surface);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.live-tile:hover,
+.live-tile:focus-visible {
+  border-color: var(--app-primary);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.live-tile__video {
+  border-radius: 0;
+}
+
+/* Session at a glance, on the video. */
+.live-tile__media {
+  position: relative;
+  display: block;
+}
+
+.live-tile__badges,
+.live-tile__chips {
+  position: absolute;
+  top: 0.4rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.live-tile__badges {
+  left: 0.4rem;
+}
+
+.live-tile__chips {
+  right: 0.4rem;
+}
+
+.live-tile__badges .live-tile__alerts {
+  margin: 0;
+  padding: 0.05rem 0.5rem;
+  background-color: #dc2626;
+  color: #fff;
+}
+
+.live-tile__total {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.7);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.live-tile__latest {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.4rem;
+  background-color: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-tile--fresh {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
+}
+
+.live-tile--fresh .live-tile__latest {
+  background-color: rgba(185, 28, 28, 0.9);
+}
+
+.live-tile__time {
+  display: block;
+  height: 3px;
+  background-color: var(--app-border);
+}
+
+.live-tile__time span {
+  display: block;
+  height: 100%;
+  background-color: var(--app-primary);
+}
+
+.live-tile__left {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+.live-tile__latest-compact {
+  grid-column: 1 / -1;
+  padding: 0 0.6rem 0.4rem;
+  font-size: 0.7rem;
+  color: #fca5a5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-chip {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.live-chip--danger { background-color: #dc2626; color: #fff; }
+.live-chip--warning { background-color: #f59e0b; color: #1f2937; }
+.live-chip--muted { background-color: #64748b; color: #fff; }
+
+/* "Watch live" in the evidence review panel. */
+.live-check {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.9rem;
+  background-color: var(--app-surface-subtle);
+}
+
+.live-check--idle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.live-check__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.live-check__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 767.98px) {
+  .live-check__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-check__video {
+  aspect-ratio: 4 / 3;
+}
+
+.live-check__screen {
+  aspect-ratio: 16 / 9;
+}
+
+.live-check__screen .live-video__el {
+  object-fit: contain;
+}
+
+/* Large view: video beside the session summary. */
+.live-peek__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 991.98px) {
+  .live-peek__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.live-summary {
+  font-size: 0.85rem;
+}
+
+.live-summary__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.live-summary__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 1rem;
+  margin: 0;
+}
+
+.live-summary__facts dt {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.live-summary__facts dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+
+.live-summary__pending {
+  color: #b91c1c;
+}
+
+.live-summary__progress {
+  height: 4px;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  background-color: var(--app-border);
+  overflow: hidden;
+}
+
+.live-summary__progress span {
+  display: block;
+  height: 100%;
+  background-color: var(--app-primary);
+}
+
+.live-summary__section {
+  margin-top: 1rem;
+}
+
+.live-summary__heading {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.live-summary__types {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-summary__types li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.live-summary__timeline {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-summary__timeline li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--app-border);
+}
+
+.live-summary__timeline li.is-pending {
+  border-left-color: #dc2626;
+}
+
+.live-summary__when {
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+.live-summary__empty {
+  margin: 0;
+  color: var(--app-text-muted);
+}
+
+.live-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.live-tile__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.82rem;
+  min-width: 0;
+}
+
+.live-tile__name {
+  font-weight: 600;
+  color: var(--app-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-tile__id {
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.live-tile__alerts {
+  margin-left: auto;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.live-tile__dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.live-tile__dot--ok { background-color: #22c55e; }
+.live-tile__dot--alert { background-color: #dc2626; }
+.live-tile__dot--off { background-color: #94a3b8; }
+
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.9rem;
+}
+
+.live-audit li + li {
+  margin-top: 0.25rem;
+}
+
+.live-peek__video {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+
+/* Live screen: whole screen visible, letterboxed. */
+.live-peek__screen {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.live-peek__screen .live-video__el {
+  object-fit: contain;
+}
+
+/* Sidebar panel (dark sidebar). */
+.live-side {
+  display: flex;
+  flex-direction: column;
+  max-height: 45vh;
+  padding: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.live-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.live-side__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.live-side__count {
+  font-size: 0.75rem;
+  color: rgba(226, 232, 240, 0.7);
+}
+
+.live-side__list {
+  display: grid;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.live-side .live-tile {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.live-side .live-tile__video {
+  aspect-ratio: 4 / 3;
+}
+
+.live-side .live-tile__meta {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.live-side .live-tile__name {
+  color: #f1f5f9;
+  flex-basis: calc(100% - 1rem);
+}
+
+.live-side .live-tile__id {
+  color: rgba(226, 232, 240, 0.65);
+  padding-left: 0.9rem;
+}
+
+.live-side__empty {
+  font-size: 0.8rem;
+  color: rgba(226, 232, 240, 0.7);
+  margin: 0;
+}
+
+.live-side__all {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+.live-side__all:hover {
+  text-decoration: underline;
+}
+
+/* Eye-gaze violation clip in the evidence review panel. */
+.event-clip__video {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  background-color: #000;
+}
+
+.event-clip__note {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+}
+
+/* Eye calibration (GazeCalibration.jsx): full window, dark, one dot. */
+.gaze-cal {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1f2858;
+  color: #fff;
+}
+
+.gaze-cal__intro {
+  max-width: 28rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.gaze-cal__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+}
+
+.gaze-cal__text {
+  opacity: 0.85;
+  margin-bottom: 1.5rem;
+}
+
+.gaze-cal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.gaze-cal__hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 3rem);
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.gaze-cal__dot {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #12a8a0;
+  box-shadow: 0 0 0 8px rgba(18, 168, 160, 0.25);
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s ease;
+}
+
+.gaze-cal__dot--hold {
+  transform: translate(-50%, -50%) scale(0.6);
+}
+
+.gaze-cal__dot--center { top: 50%; left: 50%; }
+.gaze-cal__dot--top-left { top: 32px; left: 32px; }
+.gaze-cal__dot--top-right { top: 32px; left: calc(100% - 32px); }
+.gaze-cal__dot--bottom-right { top: calc(100% - 32px); left: calc(100% - 32px); }
+.gaze-cal__dot--bottom-left { top: calc(100% - 32px); left: 32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gaze-cal__dot {
+    transition: none;
+  }
+}
+
+.check-card__state--optional {
+  color: var(--app-primary);
+}
+
+/* Violation warning on the exam page (ViolationOverlay.jsx): a see-through
+   red layer, so the exam stays visible behind it, with a compact card.
+   One steady colour, never flashing; a soft fade only. */
+.violation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(220, 38, 38, 0.32);
+  animation: violation-fade 0.2s ease-out;
+}
+
+.violation-overlay__card {
+  width: min(100%, 22rem);
+  padding: 1.1rem 1.4rem;
+  border-radius: 1rem;
+  background-color: #b91c1c;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 18px 48px rgba(127, 29, 29, 0.45);
+}
+
+.violation-overlay__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.violation-overlay__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.violation-overlay__reason {
+  margin: 0.45rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.violation-overlay__foot {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes violation-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .violation-overlay {
+    animation: none;
+  }
+}
+
+/* Head-angle calibration readout (staff test mode, see poseDebug.js). */
+.pose-debug {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed var(--app-primary-border);
+  border-radius: 0.9rem;
+  background-color: var(--app-surface-subtle);
+  font-size: 0.85rem;
+  color: var(--app-text-primary);
+}
+
+.pose-debug__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.pose-debug__tag {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--app-primary);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pose-debug__note {
+  margin: 0;
+  color: var(--app-text-muted);
+}
+
+.pose-debug__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pose-debug__label {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--app-success-soft);
+  color: var(--app-success);
+  font-weight: 700;
+}
+
+.pose-debug__label--hot,
+.pose-debug__hot {
+  color: #b91c1c;
+}
+
+.pose-debug__label--hot {
+  background-color: #fee2e2;
+}
+
+.pose-debug__cal {
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+}
+
+.pose-debug__axis + .pose-debug__axis {
+  margin-top: 0.75rem;
+}
+
+.pose-debug__row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pose-debug__track {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--app-border);
+}
+
+.pose-debug__center,
+.pose-debug__limit {
+  position: absolute;
+  top: -0.2rem;
+  width: 2px;
+  height: 0.9rem;
+  transform: translateX(-1px);
+}
+
+.pose-debug__center {
+  left: 50%;
+  background-color: var(--app-text-muted);
+}
+
+.pose-debug__limit {
+  background-color: #dc2626;
+}
+
+.pose-debug__soft {
+  position: absolute;
+  top: -0.2rem;
+  width: 0;
+  height: 0.9rem;
+  border-left: 2px dashed #f59e0b;
+  transform: translateX(-1px);
+}
+
+.gaze-tune {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--app-border);
+}
+
+.gaze-tune__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.gaze-tune__item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.gaze-tune__hint {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.gaze-tune__count {
+  min-width: 1.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text-muted);
+}
+
+.gaze-tune__count--ok {
+  color: var(--app-success);
+  font-weight: 700;
+}
+
+.gaze-tune__result .table {
+  font-size: 0.82rem;
+}
+
+.pose-debug__gaze {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--app-border);
+}
+
+.pose-debug__label--muted {
+  background-color: var(--app-surface);
+  color: var(--app-text-muted);
+}
+
+.pose-debug__eyes {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pose-debug__dot {
+  position: absolute;
+  top: 50%;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: var(--app-primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+  transform: translate(-50%, -50%);
+  transition: left 0.15s linear;
+}
+
+.pose-debug__dot--hot {
+  background-color: #dc2626;
+}
+
+.pose-debug__scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
+}
+
+/* Camera errors on the dark preview: a lighter red that stays readable. */
+.camera-preview__overlay .text-danger {
+  color: #ffb3b3 !important;
+}
+
+/* In-person identity approval: photo on record beside the live photo. */
+.live-photo-compare__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.live-photo-compare__item {
+  margin: 0;
+}
+
+.live-photo-compare__frame {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  background: var(--app-surface-subtle);
+}
+
+.live-photo-compare__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.live-photo-compare__placeholder {
+  padding: 12px;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
+.live-photo-compare__item figcaption {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+
+@media (max-width: 480px) {
+  .live-photo-compare__grid {
+    grid-template-columns: 1fr;
+  }
+}

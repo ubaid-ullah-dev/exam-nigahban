@@ -1,0 +1,4 @@
+session_id,alert_id,event_type,event_start_ms,event_end_ms,alert_raised_ms,dashboard_visible_ms,confidence
+SYNTHETIC-001,A001,FACE_ABSENT,10100,15000,15000,16000,0.90
+SYNTHETIC-001,A002,MOBILE_PHONE,30500,35000,35000,36000,0.80
+SYNTHETIC-001,A003,MOBILE_PHONE,70000,72000,72000,73000,0.70
