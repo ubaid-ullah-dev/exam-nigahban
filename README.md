@@ -2,8 +2,6 @@
 
 **AI-assisted examination monitoring and evidence management system**
 
-Team **U Square Tech** · KP AI Impact Challenge 2026 · Application Ref `AIC26-3D4D4059`
-
 ---
 
 ## About
@@ -123,7 +121,7 @@ npm --version
 
 ### Step 1 — Get the code
 
-**From the ZIP file:** right-click `AIC26-3D4D4059_USquareTech.zip` → **Extract All**, then
+**From the ZIP file:** right-click `exam-nigahban.zip` → **Extract All**, then
 open a terminal in the extracted `Exam-Nigahban` folder (it contains `backend`, `frontend`
 and this README).
 
@@ -340,5 +338,3 @@ Planned next steps:
 - Expansion to **remote examinations**, which needs further work on remote-session integrity, browser security, connectivity conditions, privacy safeguards and different exam environments.
 
 ---
-
-**Team U Square Tech** — KP AI Impact Challenge 2026
